@@ -7,7 +7,8 @@ import { Out } from './text.tsx';
 
 declare const __VERSION__: string;
 const KEY = 'athena.update';
-interface Kept { off?: boolean; day?: string; answer?: string }
+interface Kept { off?: boolean; /** The last day GitHub answered. */ day?: string; tried?: number; answer?: string }
+const AGAIN = 10 * 60_000;
 const kept = (): Kept => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Kept; } catch { return {}; } };
 const keep = (k: Kept) => { try { localStorage.setItem(KEY, JSON.stringify(k)); } catch { /* it will be asked again */ } };
 
@@ -40,13 +41,14 @@ export function UpdateNews() {
   const { now } = useApp();
   const [found, setFound] = useState<Update | undefined>(() => { const k = kept(); return k.off ? undefined : newer(k.answer ?? '', __VERSION__); });
   const today = dayOf(now);
+  const turn = Math.floor(now / AGAIN);
   useEffect(() => {
     const k = kept();
-    if (k.off || k.day === today) return;
-    // Noted first: without a network, it is not asked again before tomorrow.
-    keep({ ...k, day: today });
-    void askLatest().then((answer) => { if (!answer) return; keep({ ...kept(), answer }); setFound(newer(answer, __VERSION__)); });
-  }, [today]);
+    // Once a day. Without an answer, because there was no network or Athena was closed, again a little later.
+    if (k.off || k.day === today || Math.abs(Date.now() - (k.tried ?? 0)) < AGAIN) return;
+    keep({ ...k, tried: Date.now() });
+    void askLatest().then((answer) => { if (!answer) return; keep({ ...kept(), day: today, answer }); setFound(newer(answer, __VERSION__)); });
+  }, [today, turn]);
   return found ? <section className="card"><h2>Athena {found.version} is out</h2><Offer update={found} /></section> : null;
 }
 
