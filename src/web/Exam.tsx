@@ -23,7 +23,7 @@ const clock = (minutes: number) => { const s = Math.max(0, Math.round(minutes * 
 export function ExamReport({ r }: { r: ExamResult }) {
   const { outline } = useApp();
   return (<>
-    <p className="big">{r.right}<small>of {r.asked} right, {r.minutes} min</small></p>
+    <p className="big">{r.right} <small>of {r.asked} right, {r.minutes} min</small></p>
     {r.kind === 'cat' && <p className="lead">{r.above ? 'Above the simulated passing line.' : 'Below the simulated passing line.'} ISC2 does not publish its scoring: read this as a trend, not a forecast.</p>}
     <ul className="domains">{r.domains.map(([asked, right], i) => asked > 0 && <li key={outline.domains[i]!.name}><span>{outline.domains[i]!.name}</span><strong>{right}/{asked}</strong><Bar value={right / asked} label={outline.domains[i]!.name} /></li>)}</ul>
   </>);
@@ -72,11 +72,10 @@ export function ExamView({ first, onEnd }: { first: Exam | undefined; onEnd: () 
   if (report) {
     return (<>
       <h1>Exam finished</h1>
-      <section className="card"><ExamReport r={report.r} />
-      </section>
+      <section className="card">{report.r.asked ? <ExamReport r={report.r} /> : <p className="lead">No question was answered, so there is no result and nothing is recorded.</p>}</section>
       <NewBadges />
       {connected && report.missed.length > 0 && <Debrief r={report.r} missed={report.missed} />}
-      <Tip place="miss" />
+      {report.missed.length > 0 && <Tip place="miss" />}
       {report.missed.length > 0 && <h2 className="section-head">Your {report.missed.length} mistakes</h2>}
       {report.missed.map((id) => {
         const item = lib.item.get(id)!;

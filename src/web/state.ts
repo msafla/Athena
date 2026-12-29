@@ -56,7 +56,7 @@ export function loadExam(): Exam | undefined {
     return e && Array.isArray(e.answers) && lib.item.has(e.current) ? e : undefined;
   } catch { return undefined; }
 }
-export const keepExam = (e: Exam | undefined): void => { if (e) localStorage.setItem(EXAM, JSON.stringify(e)); else localStorage.removeItem(EXAM); };
+export const keepExam = (e: Exam | undefined): void => { try { if (e) localStorage.setItem(EXAM, JSON.stringify(e)); else localStorage.removeItem(EXAM); } catch { /* a full device: the exam goes on, but will not resume after closing */ } };
 export function loadTalk(): Said[] {
   try { const t = JSON.parse(localStorage.getItem(TALK) ?? '[]') as Said[]; return Array.isArray(t) ? t.filter((m) => typeof m?.text === 'string') : []; } catch { return []; }
 }

@@ -167,7 +167,7 @@ export function Question(props: Asked<Exclude<Item, Card>>) {
   if (item.type === 'match') return <MatchQuestion {...props} item={item} />;
   return <ChoiceQuestion {...props} item={item} />;
 }
-export const explanation = (item: Item): string => (item.type === 'choice' || item.type === 'step' ? item.explain : item.type === 'order' ? item.items.map((x, i) => `${i + 1}. ${x}`).join('  ') : '');
+export const explanation = (item: Item): string => (item.type === 'choice' || item.type === 'step' ? item.explain : item.type === 'order' ? item.items.map((x, i) => `${i + 1}.\u00a0${x}`).join('  ') : '');
 /** The reflex to keep from a question, under its correction. */
 export function Mindset({ text }: { text: string }) {
   const { go } = useApp();

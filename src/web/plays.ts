@@ -34,5 +34,5 @@ const [OPENING, FROZEN] = ['athena.opening', 'athena.frozen'];
 const list = (): string[] => { try { return JSON.parse(localStorage.getItem(FROZEN) ?? '[]') as string[]; } catch { return []; } };
 { const last = localStorage.getItem(OPENING); if (last) { localStorage.removeItem(OPENING); localStorage.setItem(FROZEN, JSON.stringify([...list(), last].slice(-40))); } }
 export const isFrozen = (id: string): boolean => list().includes(id);
-export const thaw = (id: string): void => localStorage.setItem(FROZEN, JSON.stringify(list().filter((x) => x !== id)));
+export const thaw = (id: string): void => { try { localStorage.setItem(FROZEN, JSON.stringify(list().filter((x) => x !== id))); } catch { /* it stays set aside */ } };
 export function opening(id: string): () => void { try { localStorage.setItem(OPENING, id); } catch { /* the guard is lost, not the illustration */ } return () => localStorage.removeItem(OPENING); }

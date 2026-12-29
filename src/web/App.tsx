@@ -19,7 +19,15 @@ import { TermSheet } from './Term.tsx';
 import { Tutor } from './Tutor.tsx';
 import { Learn, Practice, ProgressView, Session, SettingsView, Today } from './views.tsx';
 
-const place = () => { const [view = '', part = ''] = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'); return { view: view || 'today', part }; };
+const VIEWS = ['today', 'learn', 'practice', 'tutor', 'progress', 'settings', 'method', 'podcasts', 'podcast', 'crisis', 'mindset', 'lesson', 'review', 'placement', 'exam', 'drill'];
+/** An address that means nothing, or that was cut, opens Today. */
+const place = () => {
+  let address = '';
+  try { address = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch { /* a broken % sign */ }
+  const [view = '', part = ''] = address.split('/');
+  const known = VIEWS.includes(view) && (view !== 'lesson' || lib.lesson.has(part)) && (view !== 'podcast' || /^[1-8]$/.test(part));
+  return known ? { view, part } : { view: 'today', part: '' };
+};
 const TABS: [string, IconName, string][] = [['today', 'today', 'Today'], ['learn', 'learn', 'Learn'], ['practice', 'practice', 'Practice'], ['tutor', 'tutor', 'Tutor'], ['progress', 'progress', 'Progress']];
 
 export function App() {
@@ -66,7 +74,9 @@ export function App() {
 
   const go = useCallback((hash: string) => {
     // An open definition gives its place in the history to the next screen.
-    if (history.state?.sheet) history.replaceState({ inside: true }, '', `#/${hash}`); else history.pushState({ inside: true }, '', `#/${hash}`);
+    if (history.state?.sheet) history.replaceState({ inside: true }, '', `#/${hash}`);
+    // A second tap on the same tab only goes to the top: Back still leaves it at once.
+    else if ((location.hash || '#/today') !== `#/${hash}`) history.pushState({ inside: true }, '', `#/${hash}`);
     setTerm(''); setAt(place()); setMessage(''); scrollTo({ top: 0 });
   }, []);
   const back = useCallback(() => { if (history.state?.inside) history.back(); else go('today'); }, [go]);
@@ -130,14 +140,14 @@ export function App() {
   const tab = view === 'lesson' || view === 'podcasts' || view === 'podcast' ? 'learn' : view === 'drill' || view === 'crisis' || view === 'mindset' || view === 'exam' || view === 'placement' ? 'practice' : view === 'review' || view === 'method' ? 'today' : view;
   const deep = !TABS.some(([id]) => id === view);
   const screen = () => {
-    if (view === 'lesson' && lib.lesson.has(part)) return <LessonView key={part} id={part} />;
+    if (view === 'lesson') return <LessonView key={part} id={part} />;
     if (view === 'learn') return <Learn />;
     if (view === 'practice') return <Practice onExam={() => { setExam(newExam('cat', 0, [1, 2, 3, 4, 5, 6, 7, 8], app.weights)); go('exam'); }} />;
     if (view === 'exam') return <ExamView key={exam?.startedAt ?? 0} first={exam} onEnd={() => { setExam(undefined); go('practice'); }} />;
     if (view === 'tutor') return <Tutor key={part} open={lib.lesson.has(part) ? part : undefined} first={question} onAsked={() => setQuestion('')} />;
     if (view === 'method') return <MethodView open={part} />;
     if (view === 'podcasts') return <Podcasts />;
-    if (view === 'podcast' && /^[1-8]$/.test(part)) return <PodcastView key={part} domain={Number(part)} />;
+    if (view === 'podcast') return <PodcastView key={part} domain={Number(part)} />;
     if (view === 'crisis') return <CrisisView />;
     if (view === 'mindset') return <MindsetView />;
     if (view === 'progress') return <ProgressView />;
