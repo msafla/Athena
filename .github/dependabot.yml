@@ -1,21 +1,27 @@
-# One pull request for each family of minor updates. A major version keeps its own.
+# At most one pull request a month for each family, so that branches stay few. Security fixes come at once, whatever is written here.
+# Major versions are chosen by hand: Node types follow Node 24, and Gradle, Kotlin and the Android plugin move together.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
     cooldown: { default-days: 7 }
+    open-pull-requests-limit: 1
     groups:
       actions: { patterns: ['*'] }
   - package-ecosystem: npm
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
     cooldown: { default-days: 7 }
+    open-pull-requests-limit: 1
+    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]
     groups:
-      npm: { patterns: ['*'], update-types: [minor, patch] }
+      npm: { patterns: ['*'] }
   - package-ecosystem: gradle
     directory: /android
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
     cooldown: { default-days: 7 }
+    open-pull-requests-limit: 1
+    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]
     groups:
-      gradle: { patterns: ['*'], update-types: [minor, patch] }
+      gradle: { patterns: ['*'] }
