@@ -2,6 +2,12 @@
 
 The first list of a version is what the app shows when it offers the update.
 
+## 2.15.0
+
+- Start over: one domain, at the bottom of its list in Learn, or everything, in Settings. Your notes stay.
+- Text made larger on the phone no longer cuts the menu and the titles.
+- The number of reviews no longer hides the Today icon.
+
 ## 2.14.0
 
 - Athena finds its own updates. On the phone it installs them too, after your agreement.

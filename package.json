@@ -1,9 +1,12 @@
 {
   "name": "athena",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "private": true,
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/msafla/Athena.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/msafla/Athena.git"
+  },
   "description": "CISSP revision by questions: Socratic lessons, sourced explanations, spaced review, mock exams and an AI tutor, on PC and Android.",
   "type": "module",
   "engines": {
