@@ -1,0 +1,10 @@
+name: Problem in the app
+description: Something does not work.
+labels: [bug]
+body:
+  - type: input
+    attributes: { label: Version and device, placeholder: '2.14.0, Android 15 or Firefox on Windows' }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What happened, and what you expected, description: Never paste your Mistral key or your progress file. }
+    validations: { required: true }

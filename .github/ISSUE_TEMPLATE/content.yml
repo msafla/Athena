@@ -1,0 +1,12 @@
+name: Mistake in a lesson, question or podcast
+description: Something is false, outdated or unclear.
+labels: [content]
+body:
+  - type: input
+    attributes: { label: Lesson, placeholder: '3.6.1' }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What is wrong, description: Quote the sentence. Never copy a question from the real exam or from a question bank. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Official source, placeholder: 'NIST SP 800-57, section 5.3' }

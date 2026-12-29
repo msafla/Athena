@@ -1,0 +1,5 @@
+/* Latin only: the lessons are in English, and every byte is carried inside the page. The four weights of the charter. */
+@font-face { font-family: 'Poppins'; font-weight: 300; font-display: block; src: url('@fontsource/poppins/files/poppins-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; font-display: block; src: url('@fontsource/poppins/files/poppins-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 500; font-display: block; src: url('@fontsource/poppins/files/poppins-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 600; font-display: block; src: url('@fontsource/poppins/files/poppins-latin-600-normal.woff2') format('woff2'); }

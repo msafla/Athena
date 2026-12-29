@@ -1,0 +1,21 @@
+# One pull request for each family of minor updates. A major version keeps its own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      npm: { patterns: ['*'], update-types: [minor, patch] }
+  - package-ecosystem: gradle
+    directory: /android
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      gradle: { patterns: ['*'], update-types: [minor, patch] }

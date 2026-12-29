@@ -1,0 +1,6 @@
+# Same bytes on Windows and in CI.
+* text=auto eol=lf
+*.ogg binary
+*.jar binary
+*.png binary
+*.bat text eol=crlf

@@ -1,0 +1,36 @@
+# Athena
+
+- Lessons: `content/1.md` to `8.md`, one per domain. Format: `content/README.md`. A test refuses an incomplete lesson.
+- Explanations, quotations and schemas: `content/more/`, sources: `content/sources.md`. A quotation is copied from the document, never written from memory: run `scripts/quotes.py` after any change.
+- Never copy questions from ISC2 or a question bank. The exam's content is confidential.
+- A wrong option in a dialogue answers with a narrower question, never with the solution.
+- Keep the right answer from being the longest one: a test measures it.
+- `src/engine` has no interface and is fully tested. Levels and review dates are computed from the list of facts; never store them.
+- The page loads nothing and may speak to `api.mistral.ai`, and to `api.github.com` for the number of the latest version (content security policy in `vite.config.ts`). On Android the page has no network: `MainActivity.kt` makes the call, and the key never reaches the page.
+- The request to Mistral is in `src/engine/mistral.ts`: model and reasoning (chosen by the owner: Mistral 5 Flash, max), stream, refusals. Show the model that answered, never one assumed. An answer without its end is refused.
+- Questions written by the model are solved again without the key (`proved` in `ai.ts`) before they are shown.
+- Everything the model returns goes through `readMade` or `readDiagram`, and is shown as React text, never as HTML. The one exception is an interactive illustration: its HTML, CSS and JavaScript run only in the closed frame of `src/engine/frame.ts` (`sandbox="allow-scripts"`, no origin, no network), after a hidden trial (`play.ts`, `Play.tsx`). No policy stops WebRTC: the starter of the frame and `MainActivity.kt` remove it, keep both. Never add `allow-same-origin`.
+- The tutor asks before it tells, is absent from tests and exams, and never raises a level. The reason is in `src/engine/method.ts`.
+- A claim about learning needs a study in `src/engine/method.ts`, with an honest strength.
+- Look: `DESIGN.md`. A test measures the contrast of the colours.
+- A wrong option in a test question must tempt someone who half knows the subject. No jokes.
+- Learning is corrected at once; only the mock exam is silent. Every medium or hard test question has a `W` line: the way a security manager thinks to find it, true for other questions too.
+- Reviews and tests use the formats of the exam only (`isExam`): no cards, no dialogue questions.
+- Reading aloud: `src/engine/speech.ts` writes the script, `bridge.ts` and `Speaker.kt` read it. Local voices or a recording carried in the page, so that no text leaves the device.
+- Rewording a question changes its identifier and loses its history.
+- `.claude/skills/socratic-tutor` is Jane Street's work (MIT), copied from commit 45a7e47. Do not edit it.
+- The PC page and the Android app always change together, under one version. Publish with `npm run ship`, which leaves the rest to `.github/workflows/ci.yml`. Never deliver one alone.
+- A version needs its list in `CHANGELOG.md`, written for the learner: the app shows it when it offers the update.
+- `android/certificate.sha256` is the certificate that phones know. Never change it: every update would be refused.
+- The release job signs and runs nothing else: no `npm`, no Gradle there. Actions are pinned by commit, and the two scripts it calls are plain bash.
+- Updates: `src/engine/update.ts` compares versions, `Updater.kt` downloads, checks and installs. The names `athena.apk` and `athena.html` in a release are what installed apps look for.
+- Done means `npm run check` is green, and the screens were looked at on a phone size and a PC size.
+- A missed item returns at the end of the session until it is right; only the first answer is recorded. The mock exam and the placement test never do this.
+- Podcasts: `content/podcast.md` holds the expert's reasoning on the hardest question of each lesson. If that question changes, rewrite its paragraph, and its chapter in `content/talk/` when there is one.
+- Recorded podcasts: `content/talk/<domain>.md` is a conversation between Maya (expert) and Sam (candidate), `scripts/record.py` records it with Voxtral through Vibe's own client and writes `content/audio/`. Any change to a line needs a new recording: a test compares the fingerprints. Lines already recorded are kept in `~/.cache/athena/voices` and cost nothing. The device's voices read the same words when the recording cannot be played. Always say in the app that the voices are made by AI. `Playback.kt` plays a silent track so that Android sends the headset buttons to Athena.
+- The right option must not stand out by its length: near 25% strictly longest in tests, 33% in dialogues, neither far above nor far below. A test checks it.
+- Books and courses may show what is missing here. No text of theirs may enter the project, and no question.
+- Model per task: Mistral 5 Nano for cards, memory and the note of the day (`LIGHT`), batches for the memory (`src/engine/later.ts`) and the question review (`scripts/review.ts`). Everything else on Flash, max.
+- `src/engine/ask.ts` holds the voice of the tutor and the way to ask for a JSON object. `memory.ts`: what the tutor remembers; a line deleted by the learner never returns. `week.ts`: weekly review and plan, whose figures the app counts itself. `crisis.ts`: the crisis room, silent until its review.
+- The course sent with each conversation (`course` in `learner.ts`) must stay the same from one request to the next: nothing about the learner in it, or Mistral reads it again at full price.
+- `docs/questions-review.md` tells how the questions were solved again by another model, and what changed.
