@@ -2,6 +2,11 @@
 
 The first list of a version is what the app shows when it offers the update.
 
+## 2.17.1
+
+- The daily look for a new version tries again when there was no network.
+- Today proposes to save a copy of your progress when much of it exists on this device only.
+
 ## 2.17.0
 
 - Today proposes to save a copy of your progress when much of it exists on this device only.
