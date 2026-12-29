@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 text=$(awk -v v="## $1" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md)
 grep -q '^- ' <<<"$text" || { echo "CHANGELOG.md has no list for $1" >&2; exit 1; }
 cat <<EOF
+![Athena: CISSP revision, by answering](https://raw.githubusercontent.com/msafla/Athena/v$1/docs/social-preview.png)
+
 $text
 
 ### Install
