@@ -2,6 +2,12 @@
 
 The first list of a version is what the app shows when it offers the update.
 
+## 2.17.0
+
+- Today proposes to save a copy of your progress when much of it exists on this device only.
+- A browser or a phone too old to run Athena now says so, instead of an empty page.
+- Settings, About: the licences of the parts of others, and a plain word on how the lessons were checked.
+
 ## 2.16.1
 
 - The tabs stay on screen when the phone is held sideways.
