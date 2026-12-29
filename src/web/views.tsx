@@ -28,10 +28,11 @@ import { Out, Prose } from './text.tsx';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** Android shows an empty date field as a blank box: say what it is for. */
-const ExamDate = ({ value, min, onChange }: { value: string; min?: string; onChange: (day: string) => void }) => (
-  <span className="date">{ON_PHONE && !value && <span aria-hidden="true">Choose</span>}<input type="date" value={value} min={min} onChange={(e) => onChange(e.target.value)} /></span>
-);
+/** What Android writes in a date field changes with its version, blank or a pattern. The phone shows our own text, and the field above it, unseen, opens the calendar. */
+const ExamDate = ({ value, min, onChange }: { value: string; min?: string; onChange: (day: string) => void }) => {
+  const field = <input type="date" value={value} min={min} onChange={(e) => onChange(e.target.value)} />;
+  return ON_PHONE ? <span className="date"><span aria-hidden="true">{value ? longDay(value) : 'Choose'}</span>{field}</span> : field;
+};
 
 /** Asked once a day, even if it fails: the learner can ask again. */
 let askedOn = '';

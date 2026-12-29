@@ -2,6 +2,10 @@
 
 The first list of a version is what the app shows when it offers the update.
 
+## 2.17.2
+
+- The exam date reads clearly on every version of Android.
+
 ## 2.17.1
 
 - The daily look for a new version tries again when there was no network.
