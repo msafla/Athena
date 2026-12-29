@@ -2,6 +2,12 @@
 
 The first list of a version is what the app shows when it offers the update.
 
+## 2.16.1
+
+- The tabs stay on screen when the phone is held sideways.
+- The mock exam no longer stops when the device is full, and one left unanswered shows no result.
+- Back leaves a tab at once, even after several taps on it.
+
 ## 2.16.0
 
 - Badges: a seal for each domain, from bronze to gold, and twelve others for memory, comebacks and more. Your past work counts.
