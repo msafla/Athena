@@ -2,6 +2,11 @@
 
 The first list of a version is what the app shows when it offers the update.
 
+## 2.16.0
+
+- Badges: a seal for each domain, from bronze to gold, and twelve others for memory, comebacks and more. Your past work counts.
+- The streak forgives one missed day a week.
+
 ## 2.15.0
 
 - Start over: one domain, at the bottom of its list in Learn, or everything, in Settings. Your notes stay.
