@@ -22,7 +22,8 @@
 - The PC page and the Android app always change together, under one version. Publish with `npm run ship`, which leaves the rest to `.github/workflows/ci.yml`. Never deliver one alone.
 - A version needs its list in `CHANGELOG.md`, written for the learner: the app shows it when it offers the update.
 - `android/certificate.sha256` is the certificate that phones know. Never change it: every update would be refused.
-- The release job signs and runs nothing else: no `npm`, no Gradle there. Actions are pinned by commit, and the two scripts it calls are plain bash.
+- The signing key never goes to GitHub. The owner's computer signs and sends the app to `refs/signed/v<version>`; the release job compares it with the one built in CI (`scripts/verify.sh`). So the build must give the same app everywhere: nothing dated, no path, no commit number inside.
+- The release job runs no `npm` and no Gradle. Actions are pinned by commit, and the two scripts it calls are plain bash.
 - Updates: `src/engine/update.ts` compares versions, `Updater.kt` downloads, checks and installs. The names `athena.apk` and `athena.html` in a release are what installed apps look for.
 - Done means `npm run check` is green, and the screens were looked at on a phone size and a PC size.
 - A missed item returns at the end of the session until it is right; only the first answer is recorded. The mock exam and the placement test never do this.

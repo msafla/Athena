@@ -155,58 +155,54 @@ jobs:
           { echo "version=$version"; echo "fresh=$fresh"; } >> "$GITHUB_OUTPUT"
           echo "Version $version, to publish: $fresh" >> "$GITHUB_STEP_SUMMARY"
 
-  # The only job that sees the signing key. It runs no code of a dependency: it signs what the build job made.
+  # The key never comes here. The owner's computer signs the app and sends it to refs/signed/v<version>.
+  # This job publishes it only if it is the app that the build job made from this very source.
   release:
     needs: [build, secrets, workflows, codeql, version]
     if: needs.version.outputs.fresh == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: release
     permissions:
       contents: write # creates the release and its tag
       id-token: write # signs the provenance
       attestations: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - name: Is the signing key here?
-        id: key
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-        run: |
-          if [ -n "$KEYSTORE" ]; then echo "here=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          echo "::warning::Nothing was published: the signing key is not in the environment 'release'. Run scripts/setup-github.sh once."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.key.outputs.here == 'true'
         with:
           persist-credentials: false
+      - name: Has the signed app arrived?
+        id: signed
+        run: |
+          mkdir out
+          if ! git fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/signed/v$VERSION"; then
+            echo "::warning::Nothing was published: no signed app for $VERSION. Send it with: npm run ship -- again"
+            exit 0
+          fi
+          git cat-file blob FETCH_HEAD:athena.apk > signed.apk
+          echo "here=true" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.key.outputs.here == 'true'
+        if: steps.signed.outputs.here == 'true'
         with:
           name: athena
           path: out
-      - name: Sign the phone app
-        if: steps.key.outputs.here == 'true'
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          VERSION: ${{ needs.version.outputs.version }}
-        run: bash scripts/sign.sh out/unsigned.apk out/athena.apk "$VERSION"
-      - name: Fingerprints and notes
-        if: steps.key.outputs.here == 'true'
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
+      - name: Same app, right key, right version
+        if: steps.signed.outputs.here == 'true'
         run: |
+          bash scripts/verify.sh signed.apk out/unsigned.apk "$VERSION"
           rm out/unsigned.apk
+          mv signed.apk out/athena.apk
           (cd out && sha256sum athena.apk athena.html > SHA256SUMS)
           bash scripts/notes.sh "$VERSION" > notes.md
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        if: steps.key.outputs.here == 'true'
+        if: steps.signed.outputs.here == 'true'
         with:
           subject-path: |
             out/athena.apk
             out/athena.html
       - name: Publish
-        if: steps.key.outputs.here == 'true'
+        if: steps.signed.outputs.here == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.version.outputs.version }}
         run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Athena $VERSION" --notes-file notes.md --latest out/athena.apk out/athena.html out/SHA256SUMS

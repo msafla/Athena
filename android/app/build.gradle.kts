@@ -32,6 +32,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // The same source must give the same app here and in CI, which compares them.
+            vcsInfo.include = false
             signingConfig = signingConfigs.findByName("release")
         }
     }

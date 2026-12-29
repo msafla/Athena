@@ -11,7 +11,7 @@ Use GitHub's private form: <https://github.com/msafla/Athena/security/advisories
 - On Android, the Mistral key is encrypted by the phone's secure hardware and never reaches the page.
 - Text from the AI is shown as text. Its interactive illustrations run in a closed frame, without network, storage or key.
 - An update is installed only if it is the published file (SHA-256), and Android refuses any file signed with another key.
-- Releases are built in public by GitHub Actions, with a provenance that anyone can verify. The signing key is seen by one job, which runs no code of a dependency.
+- Releases are built in public by GitHub Actions, with a provenance that anyone can verify. The signing key stays on the owner's computer: GitHub builds the same app and publishes the signed one only if their contents are identical.
 
 ## What it does not do
 

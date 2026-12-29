@@ -112,10 +112,10 @@ python3 -I scripts/quotes.py <folder>   # checks the quotations again; needs pyp
 npm run ship -- minor "What changed" "What else changed"
 ```
 
-It raises the version, writes the changelog, checks, commits and pushes. GitHub Actions then tests everything again, looks for secrets and
-weaknesses, builds the page and the app, signs, and publishes the release. Phones offer it within a day. A push that keeps the version is only checked.
+It raises the version, writes the changelog, checks, builds and signs the app, commits and pushes. GitHub Actions then tests everything again, looks for
+secrets and weaknesses, builds the same app, compares the two, and publishes the release. Phones offer it within a day. A push that keeps the version is only checked.
 
-A single job sees the signing key, and it runs no code of a dependency. `scripts/setup-github.sh` puts the key there, once, and sets the protections of the repository.
+The signing key never leaves the owner's computer (`ATHENA_SIGNING`, by default `~/.local/share/athena/signing.properties`). If a push was cut or a release is missing: `npm run ship -- again`.
 Keep a copy of the key elsewhere: Android only accepts an update signed with the same one, and `android/certificate.sha256` names it.
 
 ## Contribute
