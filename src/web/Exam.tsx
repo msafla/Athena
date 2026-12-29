@@ -96,7 +96,7 @@ export function ExamView({ first, onEnd }: { first: Exam | undefined; onEnd: () 
   }
   const item = exam && lib.item.get(exam.current);
   if (!exam || !item || item.type === 'card' || item.type === 'step') {
-    return <section className="card"><h2>No exam in progress</h2><div className="bar"><button type="button" className="button" onClick={onEnd}>Back to practice</button></div></section>;
+    return <section className="card"><h1>No exam in progress</h1><div className="bar"><button type="button" className="button" onClick={onEnd}>Back to practice</button></div></section>;
   }
   const answer = (ok: boolean, picked?: string) => {
     record({ k: 'answer', lesson: item.lesson, item: item.id, ok, ...(picked ? { picked: picked.slice(0, PICKED) } : {}) });

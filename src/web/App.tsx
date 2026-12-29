@@ -152,8 +152,8 @@ export function App() {
     if (view === 'mindset') return <MindsetView />;
     if (view === 'progress') return <ProgressView />;
     if (view === 'settings') return <SettingsView />;
-    if (view === 'review' || view === 'placement') return <Session key={view} kind={view} />;
-    if (view === 'drill') return <Session key={part} kind={part} />;
+    if (view === 'review' || view === 'placement') return <><h1 className="unseen">{view === 'review' ? 'Review' : 'Placement test'}</h1><Session key={view} kind={view} /></>;
+    if (view === 'drill') return <><h1 className="unseen">Practice</h1><Session key={part} kind={part} /></>;
     return <Today />;
   };
   return (

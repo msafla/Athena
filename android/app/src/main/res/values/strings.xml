@@ -1,0 +1,3 @@
+<resources>
+    <string name="old_webview">Athena needs a recent Android System WebView. Update it in the Play Store, then open Athena again.</string>
+</resources>

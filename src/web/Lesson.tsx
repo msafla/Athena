@@ -179,7 +179,7 @@ export function LessonView({ id }: { id: string }) {
           </section>
           <details className="card fold" open={done}><summary>Explanation</summary>
             <div className="reading">{extra.explain.map((p) => <p key={p}><Rich text={p} /></p>)}</div>
-            <h3>In the original documents</h3>
+            <h3 aria-level={2}>In the original documents</h3>
             <ul className="quotes">{extra.quotes.map((q) => { const s = sources.get(q.source)!; return <li key={q.text}><blockquote>“{/^[a-z]/.test(q.text) && '… '}{q.text}”</blockquote><Out url={s.url}>{s.title}<Icon name="out" size={15} /></Out><small>{s.by}</small></li>; })}</ul>
           </details>
           <details className="card fold" open={done}><summary>Schema</summary><Illustration diagram={extra.diagram} lesson={lesson} /><Tip place="schema" /></details>

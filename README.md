@@ -29,7 +29,7 @@ question after a miss, an explanation only after two, levels earned by independe
 Each file has its fingerprint in `SHA256SUMS` and a provenance: `gh attestation verify athena.apk --repo msafla/Athena`.
 
 Progress stays on each device. Settings, "Save my progress", then "Open a progress file" on the other one joins both.
-On the phone, each answer is also written to a second copy that survives a power cut. Uninstalling the app or clearing its data erases both copies: keep a progress file elsewhere.
+On the phone, each answer is also written to a second copy that survives a power cut. Uninstalling the app or clearing its data erases both copies: keep a progress file elsewhere. After two weeks and 150 answers without a copy, Today proposes to save one.
 
 ## What is in it
 

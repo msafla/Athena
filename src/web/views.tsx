@@ -1,4 +1,6 @@
 import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { BackupReminder, useSave } from './Backup.tsx';
+import { LICENCES } from './licences.ts';
 import { BadgeCard, NewBadges } from './Badges.tsx';
 import { UpdateNews, VersionCard } from './Update.tsx';
 import { isCall, type Item, testable } from '../engine/content.ts';
@@ -22,7 +24,7 @@ import { Listen } from './Listen.tsx';
 import { Extra, MadeView, toAsk, TrapTraining } from './Studio.tsx';
 import { cardScript } from '../engine/speech.ts';
 import { keptFor, levelIn, lib, loadCrisis, loadExam, shuffled, useApp, useRequest } from './state.ts';
-import { Prose } from './text.tsx';
+import { Out, Prose } from './text.tsx';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -86,12 +88,13 @@ export function Today() {
         <p className="lead">{fresh ? 'Athena asks before it explains. You reason, it pushes back, and what you miss returns until you know it.'
           : <>{ready} of {lib.lessons.length} lessons ready for the exam{run > 1 && <>, <span className="whole">{run}-day</span> streak</>}.{run > 1 && pausedYesterday(progress.days, now) && ' Yesterday is forgiven: a little work today keeps the streak.'}</>}</p>
       </div>
-      <button type="button" className="to-map" aria-label="Open your progress" onClick={() => go('progress')}><Shield percent={percent} /></button>
+      <button type="button" className="to-map" aria-label={`Open your progress: ${percent}%`} onClick={() => go('progress')}><Shield percent={percent} /></button>
     </section>
     <div className="split">
       <div>
         <UpdateNews />
         <NewBadges />
+        <BackupReminder />
         <ol className="agenda">
           {exam && <li className="now"><h2>An exam is in progress</h2><p>{exam.answers.length} answered. Its clock is running.</p><div className="bar"><button type="button" className="button" onClick={() => go('exam')}>Resume</button></div></li>}
           {fresh && <li className="now"><h2>Find out where you stand</h2><p>16 questions, about 12 minutes, corrected as you go. It decides which domain comes first.</p><div className="bar"><button type="button" className="button" onClick={() => go('placement')}>Start the placement test</button></div></li>}
@@ -305,6 +308,7 @@ export function ProgressView() {
 
 export function SettingsView() {
   const { saved, change, join, erase, say, outline, now, go, connected } = useApp();
+  const write = useSave();
   const [asking, setAsking] = useState(false);
   const today = dayOf(now);
   const open = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -326,7 +330,7 @@ export function SettingsView() {
     </section>
     <section className="card"><h2>PC and phone</h2>
       <p className="note">Progress stays on each device. To bring both level: save the file here, send it to the other device, open it there. Then the same the other way. Nothing is lost or counted twice. The file holds your answers, what you wrote in the lessons, what the tutor made for you and what it remembers, never your Mistral key.</p>
-      <div className="bar"><button type="button" className="button" onClick={async () => { const told = await save(`athena-${today}.json`, JSON.stringify({ ...saved, plays: await allPlays() })); if (told) say(told); }}>Save my progress</button>
+      <div className="bar"><button type="button" className="button" onClick={write}>Save my progress</button>
         <label className="button second file">Open a progress file<input type="file" accept="application/json,.json" onChange={open} /></label></div>
       <p className="note">It is also your backup: clearing the {ON_PHONE ? "app's data" : 'browser data'} erases your progress.</p>
     </section>
@@ -343,8 +347,10 @@ export function SettingsView() {
         : <button type="button" className="link danger" onClick={() => setAsking(true)}>Erase everything</button>}
     </section>
     <section className="card"><h2>About</h2>
-      <p className="note">The dialogue follows the rules of the "socratic-tutor" skill by Jane Street (MIT licence). Objectives and weights come from the ISC2 exam outlines. Lessons and questions were written for this app with the help of AI; each explanation names its sources and quotes them word for word. Typeface: Poppins (OFL 1.1).</p>
+      <p className="note">The dialogue follows the rules of the "socratic-tutor" skill by Jane Street (MIT licence). Objectives and weights come from the ISC2 exam outlines. Lessons and questions were written for this app with the help of AI; each explanation names its sources and quotes them word for word. They were not reviewed by a certified professional: when in doubt, the quoted source decides. Typeface: Poppins (OFL 1.1).</p>
       <p className="note">CISSP and ISC2 are marks of ISC2, Inc. This app is independent and not endorsed by ISC2. It works offline. The network serves the tutor, once you connect it, and the daily look for a new version, which you can turn off.</p>
+      <p className="note">Athena is open source, under the MIT licence, and comes without warranty: <Out url="https://github.com/msafla/Athena">github.com/msafla/Athena</Out></p>
+      {LICENCES.map(([name, text]) => <details className="fold licence" key={name}><summary>{name}</summary><pre>{text}</pre></details>)}
     </section>
     </div></div>
   </>);

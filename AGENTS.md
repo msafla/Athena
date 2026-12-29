@@ -26,6 +26,7 @@
 - The release job runs no `npm` and no Gradle. Actions are pinned by commit, and the two scripts it calls are plain bash.
 - Badges: `src/engine/badges.ts`, computed from the facts and never stored. They reward what is known: no points, no ranking, nothing for clicks or time. They are told at the end of a session, never during a question.
 - Starting over adds a `reset` fact, and `forget` removes what it covers, on every device that is joined later.
+- Licences: a part added to the page or the app brings its licence text into `licences/` and `src/web/licences.ts`.
 - Updates: `src/engine/update.ts` compares versions, `Updater.kt` downloads, checks and installs. The names `athena.apk` and `athena.html` in a release are what installed apps look for.
 - Done means `npm run check` is green, and the screens were looked at on a phone size and a PC size.
 - A missed item returns at the end of the session until it is right; only the first answer is recorded. The mock exam and the placement test never do this.

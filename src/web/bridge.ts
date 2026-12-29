@@ -42,15 +42,15 @@ export async function copy(text: string): Promise<boolean> {
   area.remove();
   return done;
 }
-/** Resolves with what to tell the learner. */
-export async function save(name: string, text: string): Promise<string> {
-  if (native) return call<boolean>('save', { name, text }).then((saved) => (saved ? 'Progress saved.' : ''), () => 'The file could not be written.');
+/** Resolves with what happened, and what to tell the learner. */
+export async function save(name: string, text: string): Promise<{ done: boolean; told: string }> {
+  if (native) return call<boolean>('save', { name, text }).then((saved) => ({ done: saved, told: saved ? 'Progress saved.' : '' }), () => ({ done: false, told: 'The file could not be written.' }));
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  return 'Saved in your downloads.';
+  return { done: true, told: 'Saved in your downloads.' };
 }
 /** On the phone, a second copy of the progress, on the disk as soon as it is written: a browser's own storage waits a little. */
 export const keepCopy = (text: string): void => { if (native) void call('progress.keep', { text }).catch(() => undefined); };

@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.Gravity
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -15,6 +16,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
@@ -29,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import java.io.File
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -61,11 +64,15 @@ class MainActivity : ComponentActivity() {
         choosing = null
     }
 
-    // Message listeners need WebView 86. Android 12, the minimum here, receives updates of WebView far beyond it.
     @SuppressLint("SetJavaScriptEnabled", "RequiresFeature")
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // A phone that never updated its WebView: say it, rather than close at once.
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            setContentView(TextView(this).apply { setText(R.string.old_webview); gravity = Gravity.CENTER; setPadding(PAD, PAD, PAD, PAD) })
+            return
+        }
         vault = Vault(this)
         speaker = Speaker(this)
         page = WebView(this).apply {
@@ -123,10 +130,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        page.saveState(outState)
+        if (::page.isInitialized) page.saveState(outState)
     }
 
     override fun onDestroy() {
+        if (!::page.isInitialized) return super.onDestroy()
         speaker.close()
         Playback.pressed = null
         Playback.end(this)
@@ -237,6 +245,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val PAD = 72
         const val ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
         const val NO_WEBRTC = "for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection']) if (globalThis[name]) Object.defineProperty(globalThis, name, { value: undefined, writable: false, configurable: false });"
         const val BATCH = "https://api.mistral.ai/v1/batch/jobs"

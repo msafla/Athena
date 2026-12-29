@@ -499,3 +499,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 @media (prefers-reduced-transparency: reduce) { .top::before, nav { background: var(--card); backdrop-filter: none; } body::before { display: none; } }
 @media (prefers-contrast: more) { .band { background: var(--deep); } .top::before, nav { background: var(--card); } .card { border-color: var(--edge); } body::before { display: none; } }
 @media (forced-colors: active) { .band { border: 1px solid CanvasText; } nav button[aria-current], .choice button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+
+/* Shown only when the script is late or cannot run. */
+.starting { max-width: 34rem; margin: 20vh auto; padding: 0 24px; opacity: 0; animation: starting 0s 4s forwards; } @keyframes starting { to { opacity: 1; } }
+.licence pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 0.8rem; color: var(--muted); }

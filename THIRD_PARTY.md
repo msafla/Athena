@@ -1,5 +1,7 @@
 # Work of others
 
+The texts of these licences are in `licences/`, and in the app: Settings, About.
+
 | Part | Author | Licence |
 | --- | --- | --- |
 | `.claude/skills/socratic-tutor`, whose rules the lessons follow | Jane Street | MIT, text in the folder |
