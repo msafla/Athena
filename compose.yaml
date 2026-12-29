@@ -1,0 +1,27 @@
+# Athena on a PC, with its encrypted server. docs/SERVER.md explains the rest.
+#   docker compose up -d      then open http://127.0.0.1:4341
+# The copy attached to a release names the exact image; this one follows the latest.
+name: athena
+services:
+  athena:
+    image: ghcr.io/msafla/athena:latest
+    ports:
+      # This computer only. For others, see "From another device" in docs/SERVER.md.
+      - "127.0.0.1:4341:4341"
+    environment:
+      ATHENA_ORIGIN: ${ATHENA_ORIGIN:-}
+    volumes:
+      - data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 2
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+    restart: unless-stopped
+volumes:
+  data:

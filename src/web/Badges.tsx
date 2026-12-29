@@ -3,6 +3,7 @@ import { type Badge, badges, earned, TIERS } from '../engine/badges.ts';
 import { dayOf } from '../engine/progress.ts';
 import { lib, useApp } from './state.ts';
 import { Bar, longDay } from './parts.tsx';
+import { shelf } from './shelf.ts';
 
 /* Drawn on a grid of 24, inside the shield. */
 const SIGNS: Record<string, string> = {
@@ -47,7 +48,7 @@ export function BadgeCard() {
 }
 
 const KEY = 'athena.badges';
-const seen = (): string[] => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown; return Array.isArray(s) ? s.filter((x) => typeof x === 'string') : []; } catch { return []; } };
+const seen = (): string[] => { try { const s = JSON.parse(shelf.getItem(KEY) ?? '[]') as unknown; return Array.isArray(s) ? s.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 /** At the end of a session, never during a question: what has just been earned, told once. */
 export function NewBadges() {
   const { go } = useApp();
@@ -57,7 +58,7 @@ export function NewBadges() {
   const fresh = all.filter((b) => now.some((id) => !before.includes(id) && (id === b.id || (b.domain && id.startsWith(`${b.id}-`)))));
   const list = now.join(' ');
   // Only what is earned is kept: after starting over, a badge can be told again.
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(list ? list.split(' ') : [])); } catch { /* told once more next time */ } }, [list]);
+  useEffect(() => { try { shelf.setItem(KEY, JSON.stringify(list ? list.split(' ') : [])); } catch { /* told once more next time */ } }, [list]);
   if (!fresh.length) return null;
   return (
     <section className="card new-badges" role="status"><div className="medals">{fresh.slice(0, 5).map((b) => <Medal key={b.id} badge={b} />)}</div>

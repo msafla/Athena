@@ -3,6 +3,7 @@ import { ADDRESS, BATCH, type Send } from '../engine/mistral.ts';
 import type { Line } from '../engine/speech.ts';
 import { lineAt } from '../engine/talk.ts';
 import { LATEST } from '../engine/update.ts';
+import { call as ask, reach, SERVED } from './shelf.ts';
 
 /** What a browser does badly inside an Android app is handed to the app. In a browser, the page does it itself. */
 interface Native { postMessage(message: string): void; onmessage: ((e: { data: string }) => void) | null }
@@ -64,6 +65,7 @@ export const openOutside = (url: string): void => { if (native) void call('open'
 export async function askLatest(): Promise<string | undefined> {
   try {
     if (native) { const { status, body } = await call<{ status: number; body: string }>('update.latest'); return status === 200 ? body : undefined; }
+    if (SERVED) { const own = await reach('GET', 'latest', undefined, { signal: AbortSignal.timeout(20_000) }); return own.ok ? await own.text() : undefined; }
     const answer = await fetch(LATEST, { signal: AbortSignal.timeout(15_000), referrerPolicy: 'no-referrer', credentials: 'omit' });
     return answer.ok ? await answer.text() : undefined;
   } catch { return undefined; }
@@ -148,21 +150,36 @@ export async function playRecording(lesson: string, starts: number[], from: numb
   }
 }
 
-/* The way to Mistral. The phone keeps the key in its secure hardware. A browser has no such place: there, the key lasts until the tab closes, unless asked otherwise. */
+/* The way to Mistral. The phone keeps the key in its secure hardware. Athena's server keeps it encrypted and never gives it back to the page.
+   The page opened as a file has no such place: there, the key lasts until the tab closes, and is never written on the disk. */
 const KEY = 'athena.mistral';
-const read = (): string => { try { return sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY) ?? ''; } catch { return ''; } };
-export const hasAccess = async (): Promise<boolean> => (native ? call<boolean>('mistral.has').catch(() => false) : read() !== '');
-/** Opens Mistral's sign-in page in the phone's browser and waits for the learner to come back. */
-export const signIn = (): Promise<unknown> => call('mistral.signIn');
-export async function keepKey(key: string, remember: boolean): Promise<void> {
+// Until version 2.17, a key could be kept in clear in the browser. It serves once more, then it is gone from the disk.
+if (!native && !SERVED) try { const left = localStorage.getItem(KEY); if (left) { sessionStorage.setItem(KEY, left); localStorage.removeItem(KEY); } } catch { /* no storage: no key either */ }
+const read = (): string => { try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } };
+export const hasAccess = async (): Promise<boolean> => (native ? call<boolean>('mistral.has').catch(() => false) : SERVED ? (await ask('GET', 'key')).data.has === true : read() !== '');
+/** Opens Mistral's sign-in page in the phone's browser and waits for the learner to come back. Served, the page shows the address and the server waits. */
+export async function signIn(show: (url: string) => void, still: () => boolean): Promise<void> {
+  if (native) { await call('mistral.signIn'); return; }
+  const { status, data } = await ask('POST', 'signin');
+  if (status !== 200) throw new Error('NETWORK');
+  show(String(data.url));
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 2000));
+    if (!still()) { void ask('DELETE', 'signin'); throw new Error('REPLACED'); }
+    const now = await ask('GET', 'signin');
+    if (now.data.state === 'done') return;
+    if (now.status !== 200 || now.data.state !== 'pending') throw new Error(now.status === 200 ? String(now.data.state) : 'NETWORK');
+  }
+}
+export async function keepKey(key: string): Promise<void> {
   if (native) { await call('mistral.key', { key }); return; }
-  await forget();
-  (remember ? localStorage : sessionStorage).setItem(KEY, key);
+  if (SERVED) { await ask('PUT', 'key', { key }); return; }
+  sessionStorage.setItem(KEY, key);
 }
 export async function forget(): Promise<void> {
   if (native) { await call('mistral.key', { key: '' }); return; }
+  if (SERVED) { await ask('DELETE', 'key'); return; }
   sessionStorage.removeItem(KEY);
-  localStorage.removeItem(KEY);
 }
 /** Longest silence accepted. A model that thinks sends its thoughts, so that silence means a lost connection. */
 const SILENCE = 180_000;
@@ -182,7 +199,9 @@ export const send: Send = async (body, { heard, signal } = {}) => {
   signal?.addEventListener('abort', cut, { once: true });
   let quiet = setTimeout(cut, SILENCE);
   try {
-    const answer = await fetch(ADDRESS, { method: 'POST', headers: { Authorization: `Bearer ${read()}`, 'Content-Type': 'application/json' }, body, signal: line.signal, referrerPolicy: 'no-referrer' });
+    const answer = await (SERVED ? reach('POST', 'mistral', body, { signal: line.signal }) : fetch(ADDRESS, { method: 'POST', headers: { Authorization: `Bearer ${read()}`, 'Content-Type': 'application/json' }, body, signal: line.signal, referrerPolicy: 'no-referrer' }));
+    // The server did not reach Mistral, or waits for the passphrase.
+    if (SERVED && (answer.status === 502 || answer.status === 423)) return { status: 0, body: '' };
     if (!answer.ok || !heard || !answer.body) return { status: answer.status, body: await answer.text() };
     const [reader, words] = [answer.body.getReader(), new TextDecoder()];
     let whole = '';
@@ -201,7 +220,8 @@ export const send: Send = async (body, { heard, signal } = {}) => {
 export const batch: Batch = async (how, job, body) => {
   if (native) return call<{ status: number; body: string }>('mistral.batch', { how, job, ...(body ? { body } : {}) }).catch((e: unknown) => ({ status: e instanceof Error && e.message === 'KEY' ? 401 : 0, body: '' }));
   try {
-    const answer = await fetch(`${BATCH}${job ? `/${job}` : ''}${how === 'GET' ? '?inline=true' : ''}`, { method: how, headers: { Authorization: `Bearer ${read()}`, 'Content-Type': 'application/json' }, ...(body ? { body } : {}), signal: AbortSignal.timeout(60_000), referrerPolicy: 'no-referrer' });
+    const answer = await (SERVED ? reach(how, `batch${job ? `/${job}` : ''}`, body, { signal: AbortSignal.timeout(60_000) }) : fetch(`${BATCH}${job ? `/${job}` : ''}${how === 'GET' ? '?inline=true' : ''}`, { method: how, headers: { Authorization: `Bearer ${read()}`, 'Content-Type': 'application/json' }, ...(body ? { body } : {}), signal: AbortSignal.timeout(60_000), referrerPolicy: 'no-referrer' }));
+    if (SERVED && (answer.status === 502 || answer.status === 423)) return { status: 0, body: '' };
     return { status: answer.status, body: await answer.text() };
   } catch { return { status: 0, body: '' }; }
 };

@@ -3,6 +3,8 @@ import './styles.css';
 import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { Gate } from './Gate.tsx';
+import { SERVED } from './shelf.ts';
 
 /** A fault in one screen must not leave the learner in front of an empty page. */
 class Net extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -20,4 +22,4 @@ class Net extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-createRoot(document.getElementById('root')!).render(<Net><App /></Net>);
+createRoot(document.getElementById('root')!).render(<Net>{SERVED ? <Gate><App /></Gate> : <App />}</Net>);

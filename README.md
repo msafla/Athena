@@ -19,6 +19,7 @@ question after a miss, an explanation only after two, levels earned by independe
 
 - **Phone** (Android 12 or later): download [`athena.apk`](https://github.com/msafla/Athena/releases/latest/download/athena.apk) and open it. Android asks once to allow your browser to install apps.
 - **PC**: download [`athena.html`](https://github.com/msafla/Athena/releases/latest/download/athena.html) and open it in Chrome, Edge or Firefox. One file, nothing to install.
+- **PC, encrypted**: with Docker, `curl -fsSLO https://github.com/msafla/Athena/releases/latest/download/compose.yaml && docker compose up -d`, then <http://127.0.0.1:4341>. Your progress and your Mistral key are encrypted by your passphrase. [How it works](docs/SERVER.md).
 
 **Updates**: once a day, Athena asks GitHub for the number of the latest version, and offers it on Today. On the phone, touch Install: your progress stays. On a PC, put the new file in place of the old one. Settings turns this off.
 
@@ -59,8 +60,8 @@ Two outlines are known: April 2024, and the one that applies from 15 April 2027.
 ## The tutor
 
 Connect Vibe in Settings. On the phone, sign in at Mistral in the browser; the key is encrypted by the phone's hardware.
-On a PC, Mistral accepts no sign-in from a local page: paste a key from console.mistral.ai. It is forgotten with the tab,
-unless you ask the browser to keep it, unencrypted.
+With the [server](docs/SERVER.md) on a PC, the same sign-in works and the key stays encrypted on the server.
+In `athena.html`, Mistral accepts no sign-in from a local page: paste a key from console.mistral.ai. It is forgotten with the tab.
 
 The model is Mistral 5 Flash (`mistral-5-0-flash`) at its longest reasoning, `max`. The choice is one line in `src/engine/mistral.ts`.
 Three small tasks use Mistral 5 Nano (`mistral-5-0-nano`), at half the price: checking a card, the note of the day and the memory of the tutor. If Nano is refused, Flash answers.
@@ -108,6 +109,7 @@ npm ci
 npm run dev     # in a browser
 npm run check   # types, tests, build
 npm run apk     # the phone app, unsigned
+npm run image   # the server image, and the checks of a real container
 python3 -I scripts/quotes.py <folder>   # checks the quotations again; needs pypdf and the network
 ```
 

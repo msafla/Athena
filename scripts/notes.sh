@@ -13,6 +13,7 @@ $text
 
 **Phone** (Android 12 or later): download \`athena.apk\` below and open it. Already installed: the app offers the update by itself.
 **PC**: download \`athena.html\` and open it in Chrome, Edge or Firefox.
+**PC, encrypted, with Docker**: download \`compose.yaml\`, run \`docker compose up -d\` beside it, open <http://127.0.0.1:4341>.
 
 ### Verify
 

@@ -12,6 +12,7 @@ import { type Later, NOTHING, readLater } from '../engine/later.ts';
 import { dayOf, type Fact, type Progress } from '../engine/progress.ts';
 import { EMPTY, merge, read, type Saved, type Settings } from '../engine/store.ts';
 import { keepCopy, keptCopy, ON_PHONE } from './bridge.ts';
+import { replace, shelf } from './shelf.ts';
 import sourceList from '../../content/sources.md?raw';
 
 const inOrder = (files: Record<string, string>) => Object.keys(files).sort().map((k) => files[k]!);
@@ -25,20 +26,21 @@ const TALK = 'athena.talk';
 const none = (): Saved => ({ app: 'athena', version: 1, settings: EMPTY, facts: [] });
 export function load(): Saved {
   // Version 1 kept its progress under the app's former name.
-  const kept = localStorage.getItem(KEY) ?? localStorage.getItem('elencho.progress');
+  const kept = shelf.getItem(KEY) ?? shelf.getItem('elencho.progress');
   if (!kept) return none();
   try { return read(kept); } catch {
     // Never write over what could not be read.
-    localStorage.setItem(`${KEY}.unread.${Date.now()}`, kept);
+    shelf.setItem(`${KEY}.unread.${Date.now()}`, kept);
     return none();
   }
 }
 /** Until the phone's copy has been read, it is not written: a page that lost its storage would erase it. */
 let copying = false;
-export function keep(saved: Saved): boolean {
+export function keep(saved: Saved, fresh = false): boolean {
+  if (fresh) replace();
   const text = JSON.stringify(saved);
   if (copying) keepCopy(text);
-  try { localStorage.setItem(KEY, text); return true; } catch { return false; }
+  try { shelf.setItem(KEY, text); return true; } catch { return false; }
 }
 /** At the start, joins what the phone's own copy knows and the page does not. */
 export async function recover(update: (how: (s: Saved) => Saved) => void): Promise<void> {
@@ -52,35 +54,35 @@ export async function recover(update: (how: (s: Saved) => Saved) => void): Promi
 }
 export function loadExam(): Exam | undefined {
   try {
-    const e = JSON.parse(localStorage.getItem(EXAM) ?? 'null') as Exam | null;
+    const e = JSON.parse(shelf.getItem(EXAM) ?? 'null') as Exam | null;
     return e && Array.isArray(e.answers) && lib.item.has(e.current) ? e : undefined;
   } catch { return undefined; }
 }
-export const keepExam = (e: Exam | undefined): void => { try { if (e) localStorage.setItem(EXAM, JSON.stringify(e)); else localStorage.removeItem(EXAM); } catch { /* a full device: the exam goes on, but will not resume after closing */ } };
+export const keepExam = (e: Exam | undefined): void => { try { if (e) shelf.setItem(EXAM, JSON.stringify(e)); else shelf.removeItem(EXAM); } catch { /* a full device: the exam goes on, but will not resume after closing */ } };
 export function loadTalk(): Said[] {
-  try { const t = JSON.parse(localStorage.getItem(TALK) ?? '[]') as Said[]; return Array.isArray(t) ? t.filter((m) => typeof m?.text === 'string') : []; } catch { return []; }
+  try { const t = JSON.parse(shelf.getItem(TALK) ?? '[]') as Said[]; return Array.isArray(t) ? t.filter((m) => typeof m?.text === 'string') : []; } catch { return []; }
 }
-export const keepTalk = (t: Said[]): void => { try { localStorage.setItem(TALK, JSON.stringify(t.slice(-40))); } catch { /* the conversation is not worth an alert */ } };
+export const keepTalk = (t: Said[]): void => { try { shelf.setItem(TALK, JSON.stringify(t.slice(-40))); } catch { /* the conversation is not worth an alert */ } };
 
 /* What waits to be learned, on this device only. */
 const LATER = 'athena.later';
-export const loadLater = (): Later => { try { return readLater(JSON.parse(localStorage.getItem(LATER) ?? 'null')); } catch { return NOTHING; } };
-export const keepLater = (l: Later): void => { try { if (l.job || l.queue) localStorage.setItem(LATER, JSON.stringify(l)); else localStorage.removeItem(LATER); } catch { /* the next conversation will do */ } };
+export const loadLater = (): Later => { try { return readLater(JSON.parse(shelf.getItem(LATER) ?? 'null')); } catch { return NOTHING; } };
+export const keepLater = (l: Later): void => { try { if (l.job || l.queue) shelf.setItem(LATER, JSON.stringify(l)); else shelf.removeItem(LATER); } catch { /* the next conversation will do */ } };
 
 const CRISIS = 'athena.crisis';
-export function loadCrisis(): Crisis | undefined { try { return readCrisis(JSON.parse(localStorage.getItem(CRISIS) ?? 'null')); } catch { return undefined; } }
-export const keepCrisis = (c: Crisis | undefined): void => { try { if (c) localStorage.setItem(CRISIS, JSON.stringify(c)); else localStorage.removeItem(CRISIS); } catch { /* it will not resume after closing */ } };
+export function loadCrisis(): Crisis | undefined { try { return readCrisis(JSON.parse(shelf.getItem(CRISIS) ?? 'null')); } catch { return undefined; } }
+export const keepCrisis = (c: Crisis | undefined): void => { try { if (c) shelf.setItem(CRISIS, JSON.stringify(c)); else shelf.removeItem(CRISIS); } catch { /* it will not resume after closing */ } };
 
 /* Tokens by day, on this device only. */
 const USAGE = 'athena.usage';
 type Days = Record<string, [sent: number, reused: number, written: number]>;
-const usage = (): Days => { try { const u = JSON.parse(localStorage.getItem(USAGE) ?? '{}') as Days | null; return u && typeof u === 'object' ? u : {}; } catch { return {}; } };
+const usage = (): Days => { try { const u = JSON.parse(shelf.getItem(USAGE) ?? '{}') as Days | null; return u && typeof u === 'object' ? u : {}; } catch { return {}; } };
 onUsage((u) => {
   const days = usage();
   const today = dayOf(Date.now());
   const [a, b, c] = days[today] ?? [0, 0, 0];
   days[today] = [a + u.sent, b + u.reused, c + u.written];
-  try { localStorage.setItem(USAGE, JSON.stringify(Object.fromEntries(Object.entries(days).sort().slice(-62)))); } catch { /* a counter is not worth an alert */ }
+  try { shelf.setItem(USAGE, JSON.stringify(Object.fromEntries(Object.entries(days).sort().slice(-62)))); } catch { /* a counter is not worth an alert */ }
 });
 export function usageNow(): { name: string; sent: number; reused: number; written: number }[] {
   const today = dayOf(Date.now());
@@ -89,8 +91,8 @@ export function usageNow(): { name: string; sent: number; reused: number; writte
 }
 /* The last message the tutor has already learned from. */
 const READ = 'athena.talk.read';
-export function unreadTalk(): Said[] { const talk = loadTalk(); const last = localStorage.getItem(READ); return talk.slice(last ? talk.findLastIndex((m) => mark(m.text) === last) + 1 : 0); }
-export const markTalkRead = (): void => { const last = loadTalk().at(-1); try { if (last) localStorage.setItem(READ, mark(last.text)); } catch { /* it will be read again */ } };
+export function unreadTalk(): Said[] { const talk = loadTalk(); const last = shelf.getItem(READ); return talk.slice(last ? talk.findLastIndex((m) => mark(m.text) === last) + 1 : 0); }
+export const markTalkRead = (): void => { const last = loadTalk().at(-1); try { if (last) shelf.setItem(READ, mark(last.text)); } catch { /* it will be read again */ } };
 
 export type NewFact = Omit<Fact, 'id' | 't'>;
 export interface App {

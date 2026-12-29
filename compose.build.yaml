@@ -1,0 +1,6 @@
+# From this folder instead of the published image:
+#   npm ci && npm run build && docker compose -f compose.yaml -f compose.build.yaml up -d --build
+services:
+  athena:
+    image: athena:local
+    build: .

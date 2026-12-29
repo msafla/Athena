@@ -7,6 +7,8 @@
 - Keep the right answer from being the longest one: a test measures it.
 - `src/engine` has no interface and is fully tested. Levels and review dates are computed from the list of facts; never store them.
 - The page loads nothing and may speak to `api.mistral.ai`, and to `api.github.com` for the number of the latest version (content security policy in `vite.config.ts`). On Android the page has no network: `MainActivity.kt` makes the call, and the key never reaches the page.
+- The PC version has two forms: `athena.html` alone, and the same page behind `src/server` (`docs/SERVER.md`). The server has no dependency and must stay so. It adds the Mistral key itself: no answer may carry it. A new address asks for the session first, and `tests/server.test.ts` lists it.
+- What the page keeps goes through `shelf` (`src/web/shelf.ts`), never `localStorage`: served, nothing may stay in the browser. Its names start with `athena.`.
 - The request to Mistral is in `src/engine/mistral.ts`: model and reasoning (chosen by the owner: Mistral 5 Flash, max), stream, refusals. Show the model that answered, never one assumed. An answer without its end is refused.
 - Questions written by the model are solved again without the key (`proved` in `ai.ts`) before they are shown.
 - Everything the model returns goes through `readMade` or `readDiagram`, and is shown as React text, never as HTML. The one exception is an interactive illustration: its HTML, CSS and JavaScript run only in the closed frame of `src/engine/frame.ts` (`sandbox="allow-scripts"`, no origin, no network), after a hidden trial (`play.ts`, `Play.tsx`). No policy stops WebRTC: the starter of the frame and `MainActivity.kt` remove it, keep both. Never add `allow-same-origin`.

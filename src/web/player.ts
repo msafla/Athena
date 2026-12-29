@@ -5,6 +5,7 @@ import { talkChapters, parseTalk, type Recording } from '../engine/talk.ts';
 import { hush, onMedia, playRecording, readAloud, setSpeed, tellPlayer } from './bridge.ts';
 import { lib, more } from './state.ts';
 import text from '../../content/podcast.md?raw';
+import { shelf } from './shelf.ts';
 
 const reasons = parseReasons(text);
 const talk = new Map(Object.values(import.meta.glob<string>('../../content/talk/*.md', { query: '?raw', import: 'default', eager: true })).flatMap((t) => [...parseTalk(t)]));
@@ -22,7 +23,7 @@ export const lengthOf = (domain: number, name: string): number => minutes(chapte
 
 const KEY = 'athena.podcast';
 function places(): Record<string, Place> {
-  try { const p = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, Place> | null; return p && typeof p === 'object' ? p : {}; } catch { return {}; }
+  try { const p = JSON.parse(shelf.getItem(KEY) ?? '{}') as Record<string, Place> | null; return p && typeof p === 'object' ? p : {}; } catch { return {}; }
 }
 /** Where the learner stopped. The lessons may have changed since: a place that no longer exists starts its chapter again. */
 export function placeOf(domain: number, name: string): Place {
@@ -30,12 +31,12 @@ export function placeOf(domain: number, name: string): Place {
   const chapter = all[p?.chapter ?? 0] ? p?.chapter ?? 0 : 0;
   return { chapter, line: all[chapter]!.lines[p?.line ?? 0] ? p?.line ?? 0 : 0 };
 }
-const keepPlace = (domain: number, at: Place) => { try { localStorage.setItem(KEY, JSON.stringify({ ...places(), [domain]: at })); } catch { /* only the place is lost */ } };
+const keepPlace = (domain: number, at: Place) => { try { shelf.setItem(KEY, JSON.stringify({ ...places(), [domain]: at })); } catch { /* only the place is lost */ } };
 
 export const SPEEDS = [1, 1.15, 1.3, 1.5, 0.85];
 const SPEED = 'athena.podcast.speed';
-export function speedOf(): number { try { const n = Number(localStorage.getItem(SPEED)); return SPEEDS.includes(n) ? n : 1; } catch { return 1; } }
-export function keepSpeed(n: number): void { setSpeed(n); try { localStorage.setItem(SPEED, String(n)); } catch { /* it lasts until the page closes */ } }
+export function speedOf(): number { try { const n = Number(shelf.getItem(SPEED)); return SPEEDS.includes(n) ? n : 1; } catch { return 1; } }
+export function keepSpeed(n: number): void { setSpeed(n); try { shelf.setItem(SPEED, String(n)); } catch { /* it lasts until the page closes */ } }
 setSpeed(speedOf());
 
 let now: Playing | undefined;

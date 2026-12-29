@@ -1,0 +1,10 @@
+*
+!package.json
+!LICENSE
+!THIRD_PARTY.md
+!licences
+!src/engine/mistral.ts
+!src/engine/update.ts
+!src/server
+!dist/index.html
+!deploy/data

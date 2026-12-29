@@ -23,6 +23,8 @@ import { Shield } from './Shield.tsx';
 import { Listen } from './Listen.tsx';
 import { Extra, MadeView, toAsk, TrapTraining } from './Studio.tsx';
 import { cardScript } from '../engine/speech.ts';
+import { ServerCard } from './Gate.tsx';
+import { SERVED } from './shelf.ts';
 import { keptFor, levelIn, lib, loadCrisis, loadExam, shuffled, useApp, useRequest } from './state.ts';
 import { Out, Prose } from './text.tsx';
 
@@ -333,12 +335,13 @@ export function SettingsView() {
       <p className="note">Progress stays on each device. To bring both level: save the file here, send it to the other device, open it there. Then the same the other way. Nothing is lost or counted twice. The file holds your answers, what you wrote in the lessons, what the tutor made for you and what it remembers, never your Mistral key.</p>
       <div className="bar"><button type="button" className="button" onClick={write}>Save my progress</button>
         <label className="button second file">Open a progress file<input type="file" accept="application/json,.json" onChange={open} /></label></div>
-      <p className="note">It is also your backup: clearing the {ON_PHONE ? "app's data" : 'browser data'} erases your progress.</p>
+      <p className="note">It is also your backup: {SERVED ? 'without your passphrase, nobody can open what this server keeps, not even you.' : <>clearing the {ON_PHONE ? "app's data" : 'browser data'} erases your progress.</>}</p>
     </section>
     </div><div>
     <section className="card"><h2>How to revise</h2><p className="note">What research supports, what it doesn't, and what this app does with it.</p><div className="bar"><button type="button" className="button second" onClick={() => go('method')}>Read it</button></div></section>
     <section className="card"><h2>Appearance</h2><div className="choice" role="group" aria-label="Appearance">{(['auto', 'light', 'dark'] as const).map((t) => <button type="button" key={t} aria-pressed={saved.settings.theme === t} onClick={() => change({ theme: t })}>{{ auto: 'Automatic', light: 'Light', dark: 'Dark' }[t]}</button>)}</div></section>
     {!ON_PHONE && <section className="card"><h2>Keyboard</h2><p className="note">1 to 4 or A to D: choose. Enter: go on. On a card, Enter shows it, 1 means missed, 2 means known.</p></section>}
+    {SERVED && <ServerCard />}
     <VersionCard />
     <section className="card"><h2>Start over</h2>
       <p className="note">Save your progress first if you may want it back. To start one domain over, open it in Learn.</p>

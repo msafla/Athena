@@ -50,7 +50,7 @@ export function App() {
     latest.current = next;
     setSaved(next);
     setNow(Date.now());
-    setFull(!keep(next));
+    setFull(!keep(next, fresh));
   }, []);
   useEffect(() => { void recover(update); }, [update]);
   useEffect(() => {

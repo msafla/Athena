@@ -3,14 +3,15 @@ import { FILE, newer, PAGE, type Update } from '../engine/update.ts';
 import { dayOf } from '../engine/progress.ts';
 import { askLatest, installLatest, ON_PHONE } from './bridge.ts';
 import { useApp } from './state.ts';
+import { SERVED, shelf } from './shelf.ts';
 import { Out } from './text.tsx';
 
 declare const __VERSION__: string;
 const KEY = 'athena.update';
 interface Kept { off?: boolean; /** The last day GitHub answered. */ day?: string; tried?: number; answer?: string }
 const AGAIN = 10 * 60_000;
-const kept = (): Kept => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Kept; } catch { return {}; } };
-const keep = (k: Kept) => { try { localStorage.setItem(KEY, JSON.stringify(k)); } catch { /* it will be asked again */ } };
+const kept = (): Kept => { try { return JSON.parse(shelf.getItem(KEY) ?? '{}') as Kept; } catch { return {}; } };
+const keep = (k: Kept) => { try { shelf.setItem(KEY, JSON.stringify(k)); } catch { /* it will be asked again */ } };
 
 const WHY: Record<string, string> = {
   ALLOW: 'Allow Athena to install apps in the screen that just opened, come back, then touch Install again.',
@@ -30,9 +31,10 @@ function Offer({ update }: { update: Update }) {
   };
   return (<>
     {update.notes.length > 0 && <ul className="notes">{update.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-    <div className="bar">{ON_PHONE ? <button type="button" className="button" disabled={busy} onClick={install}>Install version {update.version}</button> : <Out className="button" url={FILE}>Download version {update.version}</Out>}
+    <div className="bar">{ON_PHONE ? <button type="button" className="button" disabled={busy} onClick={install}>Install version {update.version}</button> : SERVED ? null : <Out className="button" url={FILE}>Download version {update.version}</Out>}
       <Out className="quiet" url={PAGE}>See it on GitHub</Out></div>
-    <p className="note" role="status">{step || (ON_PHONE ? 'Your progress stays.' : 'Save your progress first, then put the new file in place of the old one.')}</p>
+    {SERVED && <><p className="note">In the folder of your compose.yaml, run these two lines. Your progress stays.</p><pre className="lines">{`curl -fsSLO ${PAGE}/download/compose.yaml\ndocker compose up -d`}</pre></>}
+    <p className="note" role="status">{step || (SERVED ? '' : ON_PHONE ? 'Your progress stays.' : 'Save your progress first, then put the new file in place of the old one.')}</p>
   </>);
 }
 

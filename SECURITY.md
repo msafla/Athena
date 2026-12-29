@@ -8,6 +8,7 @@ Use GitHub's private form: <https://github.com/msafla/Athena/security/advisories
 
 - Works offline, without an account, analytics or advertising. Your progress stays on your device.
 - Two addresses can be reached: `api.mistral.ai`, once you connect the tutor, and GitHub, to look for a new version. A content security policy enforces it on a PC. On Android the page has no network at all: the app makes the calls.
+- With its server, on a PC, progress and the Mistral key are encrypted by your passphrase (AES-256-GCM, scrypt), and the key never reaches the page. [docs/SERVER.md](docs/SERVER.md) tells what this protects from, and what not.
 - On Android, the Mistral key is encrypted by the phone's secure hardware and never reaches the page.
 - Text from the AI is shown as text. Its interactive illustrations run in a closed frame, without network, storage or key.
 - An update is installed only if it is the published file (SHA-256), and Android refuses any file signed with another key.
@@ -15,7 +16,7 @@ Use GitHub's private form: <https://github.com/msafla/Athena/security/advisories
 
 ## What it does not do
 
-- On a PC, a key you choose to remember is stored unencrypted in the browser.
+- `athena.html`, opened without the server, keeps progress unencrypted in the browser. A key pasted there lasts until the tab closes, and is not kept.
 - The progress file is not encrypted. It holds your answers and notes, never your key.
 - The tutor can be wrong.
 

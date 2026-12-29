@@ -2,6 +2,11 @@
 
 The first list of a version is what the app shows when it offers the update.
 
+## 2.18.0
+
+- On a PC, Athena can now run with its own server, in Docker: your progress and your Mistral key are encrypted by a passphrase, and you sign in with Vibe as on the phone.
+- The page opened as a file no longer keeps the Mistral key on the computer: it is forgotten when the tab closes.
+
 ## 2.17.2
 
 - The exam date reads clearly on every version of Android.

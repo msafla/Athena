@@ -1,6 +1,8 @@
 node_modules/
 dist/
 /release/
+# What the server keeps when it runs from this folder.
+/data/
 __pycache__/
 *.log
 .env
