@@ -59,7 +59,7 @@ function Plan() {
   if (saved.settings.plan && !open) return <p className="plan"><Icon name="today" size={20} /><span>{saved.settings.plan}</span><button type="button" className="quiet" onClick={() => setOpen(true)}>Change</button></p>;
   return (
     <form className="plan" onSubmit={(e) => { e.preventDefault(); change({ plan: words.trim().slice(0, 160) }); setOpen(false); }}>
-      <label className="stack"><span>When and where will you study?</span><input value={words} maxLength={160} placeholder="After coffee, at my desk, one lesson" onChange={(e) => setWords(e.target.value)} /></label>
+      <label className="stack"><span>When and where will you study?</span><input value={words} maxLength={160} placeholder="After coffee, at my desk" onChange={(e) => setWords(e.target.value)} /></label>
       <button type="submit" className="button second" disabled={!words.trim() && !saved.settings.plan}>Keep</button>
     </form>
   );
@@ -134,6 +134,19 @@ export function Today() {
   );
 }
 
+/** Two steps, because nothing brings the answers back but a saved file. */
+function StartOver({ domain }: { domain?: number }) {
+  const { startOver, saved } = useApp();
+  const [asking, setAsking] = useState(false);
+  const none = !saved.facts.some((f) => isWork(f) && (!domain || f.lesson?.startsWith(`${domain}.`)));
+  if (none) return domain ? null : <p className="note">Nothing to start over: you have not answered yet.</p>;
+  if (!asking) return <button type="button" className="link danger" onClick={() => setAsking(true)}>{domain ? 'Start this domain over' : 'Start all domains over'}</button>;
+  return (<div className="start-over">
+    <p>{domain ? `Your answers, levels and reviews of domain ${domain} are erased. Exams already taken stay.` : 'All your answers, levels, reviews and exams are erased, with what the tutor remembers of you.'} Your notes{domain ? '' : ', your exam date'} and what the tutor wrote stay.</p>
+    <div className="bar"><button type="button" className="button danger-button" onClick={() => { startOver(domain); setAsking(false); }}>{domain ? `Start domain ${domain} over` : 'Start over from zero'}</button><button type="button" className="quiet" onClick={() => setAsking(false)}>Cancel</button></div>
+  </div>);
+}
+
 export function Learn() {
   const { progress, outline, go } = useApp();
   const [words, setWords] = useState('');
@@ -160,6 +173,7 @@ export function Learn() {
         <details className="card fold" key={d.name}>
           <summary><span className="domain-name"><span>{i + 1}. {d.name}</span><small>{own.filter((l) => progress.doneAt.has(l.id)).length} of {own.length} lessons, {d.weight}% of the exam</small></span></summary>
           <ul className="rows">{own.map((l) => <Row key={l.id} onClick={() => go(`lesson/${l.id}`)} end={<Level value={levelIn(progress, l.id)} />}>{l.id} {l.title}</Row>)}</ul>
+          <StartOver domain={i + 1} />
         </details>
       );
     })}</div>}
@@ -319,9 +333,12 @@ export function SettingsView() {
     <section className="card"><h2>Appearance</h2><div className="choice" role="group" aria-label="Appearance">{(['auto', 'light', 'dark'] as const).map((t) => <button type="button" key={t} aria-pressed={saved.settings.theme === t} onClick={() => change({ theme: t })}>{{ auto: 'Automatic', light: 'Light', dark: 'Dark' }[t]}</button>)}</div></section>
     {!ON_PHONE && <section className="card"><h2>Keyboard</h2><p className="note">1 to 4 or A to D: choose. Enter: go on. On a card, Enter shows it, 1 means missed, 2 means known.</p></section>}
     <VersionCard />
-    <section className="card"><h2>Start again</h2>
+    <section className="card"><h2>Start over</h2>
+      <p className="note">Save your progress first if you may want it back. To start one domain over, open it in Learn.</p>
+      <StartOver />
+      <p className="note">Erasing also removes your notes, what the tutor made for you and your settings.</p>
       {asking ? <div className="bar"><button type="button" className="button danger-button" onClick={() => { erase(); setAsking(false); }}>Erase everything on this device</button><button type="button" className="quiet" onClick={() => setAsking(false)}>Keep it</button></div>
-        : <button type="button" className="link danger" onClick={() => setAsking(true)}>Erase my progress</button>}
+        : <button type="button" className="link danger" onClick={() => setAsking(true)}>Erase everything</button>}
     </section>
     <section className="card"><h2>About</h2>
       <p className="note">The dialogue follows the rules of the "socratic-tutor" skill by Jane Street (MIT licence). Objectives and weights come from the ISC2 exam outlines. Lessons and questions were written for this app with the help of AI; each explanation names its sources and quotes them word for word. Typeface: Poppins (OFL 1.1).</p>

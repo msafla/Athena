@@ -1,5 +1,7 @@
 # Athena
 
+![Athena: CISSP revision, by answering](docs/social-preview.png)
+
 [![ci](https://github.com/msafla/Athena/actions/workflows/ci.yml/badge.svg)](https://github.com/msafla/Athena/actions/workflows/ci.yml)
 
 CISSP revision by questions, on a PC and an Android phone. In English. The lessons work offline and without an account;
@@ -19,6 +21,9 @@ question after a miss, an explanation only after two, levels earned by independe
 - **PC**: download [`athena.html`](https://github.com/msafla/Athena/releases/latest/download/athena.html) and open it in Chrome, Edge or Firefox. One file, nothing to install.
 
 **Updates**: once a day, Athena asks GitHub for the number of the latest version, and offers it on Today. On the phone, touch Install: your progress stays. On a PC, put the new file in place of the old one. Settings turns this off.
+
+**Start over**: one domain at the bottom of its list in Learn, or everything in Settings. Your notes stay.
+
 [Obtainium](https://github.com/ImranR98/Obtainium) works too, with the address of this repository.
 
 Each file has its fingerprint in `SHA256SUMS` and a provenance: `gh attestation verify athena.apk --repo msafla/Athena`.

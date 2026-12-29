@@ -95,7 +95,7 @@ export const markTalkRead = (): void => { const last = loadTalk().at(-1); try { 
 export type NewFact = Omit<Fact, 'id' | 't'>;
 export interface App {
   saved: Saved; progress: Progress; outline: Outline; weights: number[]; now: number; desk: Desk;
-  record: (fact: NewFact) => void; change: (s: Partial<Settings>) => void; join: (other: Saved) => number; erase: () => void;
+  record: (fact: NewFact) => void; change: (s: Partial<Settings>) => void; join: (other: Saved) => number; erase: () => void; /** Starts the learning over, for one domain or all of them. */ startOver: (domain?: number) => void;
   go: (hash: string) => void; back: () => void; say: (text: string) => void;
   /** Whether the tutor can be called, and the way to call it. */ connected: boolean; send: Send; setConnected: (yes: boolean) => void;
   openTerm: (term: string) => void; /** Lets the tutor update what it remembers, in the background. */ learnFrom: (happened: string) => void; /** The same, from the messages of the conversation that it has not read yet. */ learnFromTalk: () => void; /** Brings a question to the tutor's screen. */ askTutor: (question: string, lesson?: string) => void;

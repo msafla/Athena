@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Exam } from '../engine/exam.ts';
 import { outlineFor } from '../engine/outline.ts';
-import { compute, dayOf, dueItems, SESSION } from '../engine/progress.ts';
+import { compute, dayOf, dueItems, forget, SESSION } from '../engine/progress.ts';
 import { EMPTY, merge, type Saved } from '../engine/store.ts';
 import { abandon, addTo, advance, NOTHING } from '../engine/later.ts';
 import type { Desk } from '../engine/learner.ts';
@@ -37,7 +37,8 @@ export function App() {
 
   /** Two windows may be open: what the other one wrote is joined, never replaced. */
   const update = useCallback((how: (s: Saved) => Saved, fresh = false) => {
-    const next = how(fresh ? latest.current : merge(latest.current, load()));
+    const told = how(fresh ? latest.current : merge(latest.current, load()));
+    const next = { ...told, facts: forget(told.facts) };
     latest.current = next;
     setSaved(next);
     setNow(Date.now());
@@ -115,7 +116,13 @@ export function App() {
     saved, progress, outline, weights: outline.domains.map((d) => d.weight), now, go, back, say: setMessage,
     record: (fact: NewFact) => { const t = Date.now(); if (fact.k === 'memory' && !fact.memory?.lines.length) dropLater(); update((s) => ({ ...s, facts: [...(fact.k === 'note' || fact.k === 'memory' ? s.facts.filter((f) => f.k !== fact.k || f.lesson !== fact.lesson) : s.facts), { id: `${t.toString(36)}${Math.random().toString(36).slice(2, 8)}`, t, ...fact }] })); },
     change: (settings) => update((s) => ({ ...s, settings: { ...s.settings, ...settings } })),
-    join: (other) => { const before = latest.current.facts.length; update((s) => merge(s, other)); return latest.current.facts.length - before; },
+    join: (other) => { const before = latest.current.facts.length; update((s) => merge(s, other)); return Math.max(0, latest.current.facts.length - before); },
+    startOver: (domain) => {
+      if (!domain) { keepExam(undefined); keepCrisis(undefined); dropLater(); keepTalk([]); }
+      app.record({ k: 'reset', item: domain ? String(domain) : 'all', ...(domain ? { days: [...progress.days] } : {}) });
+      if (!domain) go('today');
+      setMessage(domain ? `Domain ${domain} starts over.` : 'You start over, from zero.');
+    },
     erase: () => { keepExam(undefined); keepCrisis(undefined); dropLater(); keepTalk([]); void clearPlays(); update(() => ({ app: 'athena', version: 1, settings: { ...EMPTY, theme }, facts: [] }), true); go('today'); setMessage('Progress erased on this device.'); },
   };
   const { view, part } = at;

@@ -12,10 +12,12 @@ export interface Fact {
    * asked: a question of the tutor was answered. flag: the learner says that such a question is wrong. defend: why the other options fail, in the learner's words.
    * tick: a day of a plan, named by item, that the learner says is done.
    * memory: what the tutor keeps in mind; the latest one counts.
+   * reset: the learner starts one domain over, named by item, or everything: 'all'.
    */
-  k: 'step' | 'answer' | 'card' | 'done' | 'teach' | 'exam' | 'made' | 'drop' | 'note' | 'asked' | 'flag' | 'defend' | 'memory' | 'tick';
+  k: 'step' | 'answer' | 'card' | 'done' | 'teach' | 'exam' | 'made' | 'drop' | 'note' | 'asked' | 'flag' | 'defend' | 'memory' | 'tick' | 'reset';
   lesson?: string; item?: string; ok?: boolean; exam?: ExamResult;
   /** The learner's own words. */ said?: string; /** The wrong option that was chosen. */ picked?: string; made?: Made; /** The learner's notes. */ text?: string; memory?: Memory;
+  /** With the reset of one domain: the days already worked. They were lived, so the days in a row stay. */ days?: string[];
 }
 export const SAID = 700;
 export const PICKED = 240;
@@ -27,6 +29,23 @@ export const SESSION = 20;
 const PROOFS: readonly string[] = ['step', 'answer', 'card', 'done', 'teach', 'exam'];
 /** What the tutor wrote or asked and what the learner pasted prove nothing about what is known. */
 export const isWork = (f: Fact): boolean => PROOFS.includes(f.k);
+const TRIED: readonly string[] = [...PROOFS, 'asked', 'defend'];
+/**
+ * Takes out what a reset covers, and keeps the reset itself: joined with another device, it also clears the older answers there.
+ * Notes, and what the tutor wrote, are not learning to be done again: they stay.
+ */
+export function forget(facts: Fact[]): Fact[] {
+  const at = new Map<string, number>();
+  for (const f of facts) if (f.k === 'reset' && f.item) at.set(f.item, Math.max(at.get(f.item) ?? 0, f.t));
+  if (!at.size) return facts;
+  const all = at.get('all') ?? 0;
+  return facts.filter((f) => {
+    if (f.k === 'reset') return f.t === at.get(f.item ?? '') && (f.item === 'all' || f.t > all);
+    if (f.t <= all && (TRIED.includes(f.k) || f.k === 'memory' || f.k === 'tick')) return false;
+    // An exam covers every domain: only a full reset removes it.
+    return !(f.lesson && f.k !== 'exam' && TRIED.includes(f.k) && f.t <= (at.get(f.lesson.split('.')[0]!) ?? 0));
+  });
+}
 export interface ExamResult { asked: number; right: number; minutes: number; above: boolean; kind: 'cat' | 'fixed'; domains: [asked: number, right: number][] }
 
 export const DAY = 86_400_000;
@@ -108,6 +127,7 @@ export function compute(facts: Fact[], lib: Library, examDay = ''): Progress {
   const sorted = facts.filter(isWork).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
   const byLesson = new Map<string, Fact[]>();
   const p: Progress = { level: new Map(), schedule: new Map(), doneAt: new Map(), exams: [], days: new Set(), accuracy: new Map() };
+  for (const f of facts) for (const day of f.days ?? []) p.days.add(day);
   for (const f of sorted) {
     p.days.add(dayOf(f.t));
     if (f.k === 'exam' && f.exam) p.exams.push({ t: f.t, result: f.exam });
