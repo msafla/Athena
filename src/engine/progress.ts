@@ -230,10 +230,28 @@ export function pace(p: Progress, lib: Library, examDay: string, now: number): P
 export const callsToday = (facts: Fact[], lib: Library, now: number): number =>
   new Set(facts.filter((f) => f.k === 'answer' && f.item && dayOf(f.t) === dayOf(now)).map((f) => lib.item.get(f.item!)).filter((i) => i !== undefined && isCall(i))).size;
 export function streak(days: Set<string>, now: number): number {
-  let n = 0;
+  let [n, forgiven] = [0, Infinity];
   // Noon, so that a clock change never skips a day.
   const at = new Date(now); at.setHours(12, 0, 0, 0);
-  if (!days.has(dayOf(at.getTime()))) at.setDate(at.getDate() - 1);
-  while (days.has(dayOf(at.getTime()))) { n++; at.setDate(at.getDate() - 1); }
-  return n;
+  const worked = () => days.has(dayOf(at.getTime()));
+  // Today is not over: it is never missed.
+  if (!worked()) at.setDate(at.getDate() - 1);
+  for (let back = 1; ; back++) {
+    if (worked()) n++;
+    else {
+      // One missed day a week is forgiven: a broken streak discourages more than it teaches. Two in a row end it.
+      if (forgiven + 7 > back && forgiven !== Infinity) return n;
+      forgiven = back;
+      at.setDate(at.getDate() - 1);
+      if (!worked()) return n;
+      n++; back++;
+    }
+    at.setDate(at.getDate() - 1);
+  }
+}
+/** Nothing yesterday and nothing yet today: the streak lives on the forgiven day. */
+export function pausedYesterday(days: Set<string>, now: number): boolean {
+  const at = new Date(now); at.setHours(12, 0, 0, 0);
+  const today = dayOf(at.getTime()); at.setDate(at.getDate() - 1);
+  return !days.has(today) && !days.has(dayOf(at.getTime()));
 }

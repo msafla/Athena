@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { NewBadges } from './Badges.tsx';
 import { mindsetOf } from '../engine/content.ts';
 import { debrief } from '../engine/ai.ts';
 import { TRAPS } from '../engine/method.ts';
@@ -73,6 +74,7 @@ export function ExamView({ first, onEnd }: { first: Exam | undefined; onEnd: () 
       <h1>Exam finished</h1>
       <section className="card"><ExamReport r={report.r} />
       </section>
+      <NewBadges />
       {connected && report.missed.length > 0 && <Debrief r={report.r} missed={report.missed} />}
       <Tip place="miss" />
       {report.missed.length > 0 && <h2 className="section-head">Your {report.missed.length} mistakes</h2>}

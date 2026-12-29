@@ -48,6 +48,7 @@ export const Level = ({ value, named = false }: { value: number; named?: boolean
     {named && <span className="level-name">{LEVELS[value]}</span>}
   </span>
 );
+export const longDay = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 export const Bar = ({ value, label }: { value: number; label: string }) => (
   <div className="meter" role="img" aria-label={`${label}: ${Math.round(value * 100)}%`}><div style={{ width: `${value * 100}%` }} /></div>
 );

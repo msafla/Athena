@@ -24,6 +24,8 @@
 - `android/certificate.sha256` is the certificate that phones know. Never change it: every update would be refused.
 - The signing key never goes to GitHub. The owner's computer signs and sends the app to `refs/signed/v<version>`; the release job compares it with the one built in CI (`scripts/verify.sh`). So the build must give the same app everywhere: nothing dated, no path, no commit number inside.
 - The release job runs no `npm` and no Gradle. Actions are pinned by commit, and the two scripts it calls are plain bash.
+- Badges: `src/engine/badges.ts`, computed from the facts and never stored. They reward what is known: no points, no ranking, nothing for clicks or time. They are told at the end of a session, never during a question.
+- Starting over adds a `reset` fact, and `forget` removes what it covers, on every device that is joined later.
 - Updates: `src/engine/update.ts` compares versions, `Updater.kt` downloads, checks and installs. The names `athena.apk` and `athena.html` in a release are what installed apps look for.
 - Done means `npm run check` is green, and the screens were looked at on a phone size and a PC size.
 - A missed item returns at the end of the session until it is right; only the first answer is recorded. The mock exam and the placement test never do this.

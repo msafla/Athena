@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { NewBadges } from './Badges.tsx';
 import { type Item, mindsetOf } from '../engine/content.ts';
 import type { Place } from '../engine/method.ts';
 import { nextLesson, PICKED } from '../engine/progress.ts';
@@ -53,17 +54,17 @@ export function Runner({ title, items, onEnd, placing = false, tip, defending = 
 
   if (!item && placing) {
     const first = nextLesson(progress, lib);
-    return (
+    return (<><NewBadges />
       <section className="card end-card">
         <h2>{right.length} of {list.length} right</h2>
         <p className="lead">Two questions a domain only give a direction: your lessons start with the weakest one.</p>
         <ul className="domains">{outline.domains.map((d, i) => { const n = right.filter((x) => x === i + 1).length; return <li key={d.name}><span>{d.name}</span><strong>{n}/2</strong><Bar value={n / 2} label={d.name} /></li>; })}</ul>
         <div className="bar">{first && <button type="button" className="button" onClick={() => go(`lesson/${first.id}`)}>Start with {first.id} {first.title}</button>}<button type="button" className="quiet" onClick={onEnd}>Later</button></div>
-      </section>
+      </section></>
     );
   }
   if (!item) {
-    return (
+    return (<><NewBadges />
       <section className="card end-card">
         <h2>{list.length ? `Done: ${asked} ${asked === 1 ? 'item' : 'items'}` : 'Nothing to review here'}</h2>
         {missed.length > 0 && (<>
@@ -72,7 +73,7 @@ export function Runner({ title, items, onEnd, placing = false, tip, defending = 
         </>)}
         {list.length > 0 && missed.length === 0 && <p className="lead">No mistake. These items come back later each time.</p>}
         <div className="bar"><button type="button" className="button" onClick={onEnd}>Finish</button></div>
-      </section>
+      </section></>
     );
   }
   const lesson = lib.lesson.get(item.lesson)!;

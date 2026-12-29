@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { NewBadges } from './Badges.tsx';
 import type { Choice, Lesson, NoteKind, Option, Step } from '../engine/content.ts';
 import { check, react, type Verdict } from '../engine/ai.ts';
 import { PICKED, SAID } from '../engine/progress.ts';
@@ -165,6 +166,7 @@ export function LessonView({ id }: { id: string }) {
     body = (
       <div className="split">
         <div>
+          <NewBadges />
           <section className="card lead-card">
             <p className="essence">{lesson.essence}</p>
             <div className="bar">

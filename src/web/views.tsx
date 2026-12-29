@@ -1,10 +1,11 @@
 import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { BadgeCard, NewBadges } from './Badges.tsx';
 import { UpdateNews, VersionCard } from './Update.tsx';
 import { isCall, type Item, testable } from '../engine/content.ts';
 import { drill, readNumber } from '../engine/drills.ts';
 import { placement, series } from '../engine/exam.ts';
 import { CHANGE } from '../engine/outline.ts';
-import { CALLS, callsToday, dayOf, domainLevel, dueItems, interleave, isExam, LEVELS, isWork, nextLesson, overall, pace, SESSION, streak, TARGET } from '../engine/progress.ts';
+import { CALLS, callsToday, dayOf, domainLevel, dueItems, interleave, isExam, LEVELS, isWork, nextLesson, overall, pace, pausedYesterday, SESSION, streak, TARGET } from '../engine/progress.ts';
 import { read } from '../engine/store.ts';
 import { brief } from '../engine/ai.ts';
 import type { Place } from '../engine/method.ts';
@@ -14,7 +15,7 @@ import { WeekCard } from './Week.tsx';
 import { Connect } from './Connect.tsx';
 import { MemoryCard } from './Memory.tsx';
 import { ExamReport, newExam } from './Exam.tsx';
-import { Bar, By, Icon, Level, Row, Tip, useKeys, Wait } from './parts.tsx';
+import { longDay, Bar, By, Icon, Level, Row, Tip, useKeys, Wait } from './parts.tsx';
 import { Runner } from './Runner.tsx';
 import { Shield } from './Shield.tsx';
 import { Listen } from './Listen.tsx';
@@ -24,7 +25,6 @@ import { keptFor, levelIn, lib, loadCrisis, loadExam, shuffled, useApp, useReque
 import { Prose } from './text.tsx';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const longDay = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Android shows an empty date field as a blank box: say what it is for. */
 const ExamDate = ({ value, min, onChange }: { value: string; min?: string; onChange: (day: string) => void }) => (
@@ -84,13 +84,14 @@ export function Today() {
       <div>
         <h1>{fresh ? 'Learn by answering' : rhythm ? `${plural(rhythm.daysLeft, 'day')} to your exam` : 'Today'}</h1>
         <p className="lead">{fresh ? 'Athena asks before it explains. You reason, it pushes back, and what you miss returns until you know it.'
-          : `${ready} of ${lib.lessons.length} lessons ready for the exam${run > 1 ? `, ${run} days in a row` : ''}.`}</p>
+          : <>{ready} of {lib.lessons.length} lessons ready for the exam{run > 1 && <>, <span className="whole">{run}-day</span> streak</>}.{run > 1 && pausedYesterday(progress.days, now) && ' Yesterday is forgiven: a little work today keeps the streak.'}</>}</p>
       </div>
       <button type="button" className="to-map" aria-label="Open your progress" onClick={() => go('progress')}><Shield percent={percent} /></button>
     </section>
     <div className="split">
       <div>
         <UpdateNews />
+        <NewBadges />
         <ol className="agenda">
           {exam && <li className="now"><h2>An exam is in progress</h2><p>{exam.answers.length} answered. Its clock is running.</p><div className="bar"><button type="button" className="button" onClick={() => go('exam')}>Resume</button></div></li>}
           {fresh && <li className="now"><h2>Find out where you stand</h2><p>16 questions, about 12 minutes, corrected as you go. It decides which domain comes first.</p><div className="bar"><button type="button" className="button" onClick={() => go('placement')}>Start the placement test</button></div></li>}
@@ -142,7 +143,7 @@ function StartOver({ domain }: { domain?: number }) {
   if (none) return domain ? null : <p className="note">Nothing to start over: you have not answered yet.</p>;
   if (!asking) return <button type="button" className="link danger" onClick={() => setAsking(true)}>{domain ? 'Start this domain over' : 'Start all domains over'}</button>;
   return (<div className="start-over">
-    <p>{domain ? `Your answers, levels and reviews of domain ${domain} are erased. Exams already taken stay.` : 'All your answers, levels, reviews and exams are erased, with what the tutor remembers of you.'} Your notes{domain ? '' : ', your exam date'} and what the tutor wrote stay.</p>
+    <p>{domain ? `Your answers, levels and reviews of domain ${domain} are erased, with the badges they earned. Exams already taken stay.` : 'All your answers, levels, reviews, badges and exams are erased, with what the tutor remembers of you.'} Your notes{domain ? '' : ', your exam date'} and what the tutor wrote stay.</p>
     <div className="bar"><button type="button" className="button danger-button" onClick={() => { startOver(domain); setAsking(false); }}>{domain ? `Start domain ${domain} over` : 'Start over from zero'}</button><button type="button" className="quiet" onClick={() => setAsking(false)}>Cancel</button></div>
   </div>);
 }
@@ -295,6 +296,7 @@ export function ProgressView() {
       {progress.accuracy.size ? <ul className="domains">{outline.domains.map((d, i) => { const [asked, right] = progress.accuracy.get(i + 1) ?? [0, 0]; return asked > 0 && <li key={d.name}><span>{d.name}</span><strong>{Math.round((right / asked) * 100)}% <small>of {asked}</small></strong><Bar value={right / asked} label={d.name} /></li>; })}</ul>
         : <p className="note">Answer a few test questions to see this.</p>}
     </section>
+    <BadgeCard />
     {reviews.length > 0 && <section className="card"><h2>Reviews</h2>{reviews.map((k) => <details className="fold made" key={k.id}><summary><span><small>{k.made.what === 'week' ? 'Your week' : 'Crisis'}, {longDay(dayOf(k.t))}</small>{k.made.title}</span></summary><MadeView made={k.made} /></details>)}</section>}
     {progress.exams.length > 0 && <section className="card"><h2>Tests and exams</h2>{debriefed && <details className="fold made"><summary><span><small>Latest exam debrief, {longDay(dayOf(debriefed.t))}</small>{debriefed.made.title}</span></summary><MadeView made={debriefed.made} /></details>}{[...progress.exams].reverse().slice(0, 12).map((e) => <details className="fold" key={e.t}><summary><span className="domain-name"><span>{e.result.kind === 'cat' ? 'Mock exam' : 'Short test'}, {Math.round((e.result.right / e.result.asked) * 100)}%</span><small>{longDay(dayOf(e.t))}</small></span></summary><ExamReport r={e.result} /></details>)}</section>}
     <p className="note">{plural(saved.facts.filter(isWork).length, 'action')} recorded on {plural(progress.days.size, 'day')}.</p>
